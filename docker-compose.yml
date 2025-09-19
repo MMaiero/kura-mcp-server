@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  kura-mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kura-mcp-server
+    ports:
+      - "3000:3000"
+    environment:
+      - KURA_MCP_LOG_LEVEL=info
+      - KURA_MCP_PORT=3000
+      # Example Kura instance configuration via environment variables
+      - KURA_INSTANCE_LOCAL_HOST=host.docker.internal
+      - KURA_INSTANCE_LOCAL_PORT=8080
+      - KURA_INSTANCE_LOCAL_PROTOCOL=http
+      - KURA_INSTANCE_LOCAL_USERNAME=admin
+      - KURA_INSTANCE_LOCAL_PASSWORD=admin
+      - KURA_INSTANCE_LOCAL_VALIDATE_SSL=false
+    volumes:
+      - ./kura-mcp-config.json:/etc/kura-mcp/config.json:ro
+    networks:
+      - kura-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "dist/index.js", "--check"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Example Kura instance (for local development/testing)
+  kura-simulator:
+    image: eclipse/kura:5.4.0-alpine
+    container_name: kura-simulator
+    ports:
+      - "8080:8080"
+    environment:
+      - KURA_MODE=emulator
+    networks:
+      - kura-network
+    restart: unless-stopped
+    profiles:
+      - simulator
+
+networks:
+  kura-network:
+    driver: bridge
