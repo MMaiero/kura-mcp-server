@@ -108,6 +108,22 @@ Add to your Claude Desktop MCP configuration:
 }
 ```
 
+If you are running the MCP server with NPM and using the configuration file, set the `KURA_MCP_CONFIG` environment variable:
+
+```json
+{
+  "mcpServers": {
+    "kura": {
+      "command": "node",
+      "args": ["/path/to/kura-mcp-server/dist/index.js"],
+      "env": {
+        "KURA_MCP_CONFIG": "/path/to/kura-mcp-config.json"
+      }
+    }
+  }
+}
+```
+
 ## 6. Available Commands
 
 Once connected, you can use these tools:
@@ -126,7 +142,7 @@ Ask Claude to:
 
 > "Use kura_test_connection with instance 'local' to verify the connection to my Kura gateway"
 
-> "Get all system properties from the local Kura instance using kura_get_system_properties"
+> "Get all system properties from the local Kura instance using kura_get_kura_properties"
 
 > "Create a configuration snapshot on the local instance using kura_create_snapshot"
 

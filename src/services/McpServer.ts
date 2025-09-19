@@ -406,15 +406,15 @@ export class McpServer {
     }
 
     switch (toolName) {
-      case 'kura_get_system_properties':
+      case 'kura_get_kura_properties':
         if (args.filter) {
           const filterSchema = z.object({
             names: z.array(z.string()).optional(),
           });
           const filter = filterSchema.parse(args.filter);
-          return await client.getSystemPropertiesFiltered(filter);
+          return await client.getKuraPropertiesFiltered(filter);
         }
-        return await client.getSystemProperties();
+        return await client.getKuraProperties();
 
       case 'kura_get_framework_properties':
         return await client.getFrameworkProperties();

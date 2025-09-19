@@ -99,7 +99,7 @@ export class KuraClient {
    * Authenticate with Kura and establish session
    */
   private async authenticate(): Promise<void> {
-    const response = await this.client.post('/rest/session/v1/login', {
+    const response = await this.client.post('/services/session/v1/login', {
       username: this.config.username,
       password: this.config.password,
     });
@@ -119,17 +119,17 @@ export class KuraClient {
   }
 
   // System API methods
-  async getSystemProperties(): Promise<SystemProperties> {
+  async getKuraProperties(): Promise<SystemProperties> {
     return this.request<SystemProperties>({
       method: 'GET',
-      url: '/rest/system/v1/properties',
+      url: '/services/system/v1/properties/kura',
     });
   }
 
-  async getSystemPropertiesFiltered(filter: Filter): Promise<SystemProperties> {
+  async getKuraPropertiesFiltered(filter: Filter): Promise<SystemProperties> {
     return this.request<SystemProperties>({
       method: 'POST',
-      url: '/rest/system/v1/properties/filter',
+      url: '/services/system/v1/properties/kura/filter',
       data: filter,
     });
   }
@@ -137,14 +137,14 @@ export class KuraClient {
   async getFrameworkProperties(): Promise<SystemProperties> {
     return this.request<SystemProperties>({
       method: 'GET',
-      url: '/rest/system/v1/framework/properties',
+      url: '/services/system/v1/properties/framework',
     });
   }
 
   async getExtendedProperties(): Promise<SystemProperties> {
     return this.request<SystemProperties>({
       method: 'GET',
-      url: '/rest/system/v1/extended/properties',
+      url: '/services/system/v1/properties/extended',
     });
   }
 
@@ -152,21 +152,23 @@ export class KuraClient {
   async getComponentConfigurations(): Promise<ComponentConfigurationList> {
     return this.request<ComponentConfigurationList>({
       method: 'GET',
-      url: '/rest/configuration/v2/configurations',
+      url: '/services/configuration/v2/configurableComponents/configurations',
     });
   }
 
   async getComponentConfiguration(pid: string): Promise<ComponentConfiguration> {
-    return this.request<ComponentConfiguration>({
-      method: 'GET',
-      url: `/rest/configuration/v2/configurations/${encodeURIComponent(pid)}`,
+    const response = await this.request<ComponentConfigurationList>({
+      method: 'POST',
+      url: '/services/configuration/v2/configurableComponents/configurations/byPid',
+      data: { pids: [pid] },
     });
+    return response.configurations[0]; // Return first configuration
   }
 
   async updateComponentConfiguration(pid: string, config: ComponentConfiguration): Promise<void> {
     await this.request<void>({
       method: 'PUT',
-      url: `/rest/configuration/v2/configurations/${encodeURIComponent(pid)}`,
+      url: `/services/configuration/v2/configurations/${encodeURIComponent(pid)}`,
       data: config,
     });
   }
@@ -174,7 +176,7 @@ export class KuraClient {
   async createFactoryComponent(factoryPid: string, pid: string, properties: Record<string, unknown>): Promise<void> {
     await this.request<void>({
       method: 'POST',
-      url: '/rest/configuration/v2/factoryComponents',
+      url: '/services/configuration/v2/factoryComponents',
       data: {
         configs: [{
           factoryPid,
@@ -189,7 +191,7 @@ export class KuraClient {
   async deleteComponent(pid: string): Promise<void> {
     await this.request<void>({
       method: 'DELETE',
-      url: `/rest/configuration/v2/configurations/${encodeURIComponent(pid)}`,
+      url: `/services/configuration/v2/configurations/${encodeURIComponent(pid)}`,
     });
   }
 
@@ -197,7 +199,7 @@ export class KuraClient {
   async getSnapshots(): Promise<Snapshot[]> {
     const response = await this.request<{ snapshots: number[] }>({
       method: 'GET',
-      url: '/rest/configuration/v2/snapshots',
+      url: '/services/configuration/v2/snapshots',
     });
     return response.snapshots.map(id => ({ id, timestamp: Date.now() }));
   }
@@ -205,7 +207,7 @@ export class KuraClient {
   async createSnapshot(): Promise<number> {
     const response = await this.request<{ snapshotId: number }>({
       method: 'POST',
-      url: '/rest/configuration/v2/snapshot',
+      url: '/services/configuration/v2/snapshot',
     });
     return response.snapshotId;
   }
@@ -213,7 +215,7 @@ export class KuraClient {
   async rollbackToSnapshot(snapshotId: number): Promise<void> {
     await this.request<void>({
       method: 'POST',
-      url: `/rest/configuration/v2/rollback/${snapshotId}`,
+      url: `/services/configuration/v2/rollback/${snapshotId}`,
     });
   }
 
@@ -221,28 +223,28 @@ export class KuraClient {
   async getCloudConnections(): Promise<CloudConnection[]> {
     return this.request<CloudConnection[]>({
       method: 'GET',
-      url: '/rest/cloudconnection/v1/connections',
+      url: '/services/cloudconnection/v1/connections',
     });
   }
 
   async getCloudConnectionState(pid: string): Promise<CloudConnection> {
     return this.request<CloudConnection>({
       method: 'GET',
-      url: `/rest/cloudconnection/v1/connections/${encodeURIComponent(pid)}/state`,
+      url: `/services/cloudconnection/v1/connections/${encodeURIComponent(pid)}/state`,
     });
   }
 
   async connectCloudConnection(pid: string): Promise<void> {
     await this.request<void>({
       method: 'POST',
-      url: `/rest/cloudconnection/v1/connections/${encodeURIComponent(pid)}/connect`,
+      url: `/services/cloudconnection/v1/connections/${encodeURIComponent(pid)}/connect`,
     });
   }
 
   async disconnectCloudConnection(pid: string): Promise<void> {
     await this.request<void>({
       method: 'POST',
-      url: `/rest/cloudconnection/v1/connections/${encodeURIComponent(pid)}/disconnect`,
+      url: `/services/cloudconnection/v1/connections/${encodeURIComponent(pid)}/disconnect`,
     });
   }
 
@@ -250,7 +252,7 @@ export class KuraClient {
   async installDeploymentPackage(pkg: DeploymentPackage): Promise<void> {
     await this.request<void>({
       method: 'POST',
-      url: '/rest/deployment/v1/packages/install',
+      url: '/services/deployment/v1/packages/install',
       data: pkg,
     });
   }
@@ -258,14 +260,14 @@ export class KuraClient {
   async uninstallDeploymentPackage(name: string, version: string): Promise<void> {
     await this.request<void>({
       method: 'DELETE',
-      url: `/rest/deployment/v1/packages/${encodeURIComponent(name)}/${encodeURIComponent(version)}`,
+      url: `/services/deployment/v1/packages/${encodeURIComponent(name)}/${encodeURIComponent(version)}`,
     });
   }
 
   async getInstalledPackages(): Promise<DeploymentPackage[]> {
     return this.request<DeploymentPackage[]>({
       method: 'GET',
-      url: '/rest/deployment/v1/packages',
+      url: '/services/deployment/v1/packages',
     });
   }
 
@@ -273,14 +275,14 @@ export class KuraClient {
   async getServices(): Promise<ServiceInfo[]> {
     return this.request<ServiceInfo[]>({
       method: 'GET',
-      url: '/rest/serviceListing/v1/servicePids',
+      url: '/services/serviceListing/v1/servicePids',
     });
   }
 
   async getServicesFiltered(interfaces: string[]): Promise<ServiceInfo[]> {
     return this.request<ServiceInfo[]>({
       method: 'POST',
-      url: '/rest/serviceListing/v1/servicePids/byInterface',
+      url: '/services/serviceListing/v1/servicePids/byInterface',
       data: { interfaceNames: interfaces },
     });
   }
@@ -289,14 +291,14 @@ export class KuraClient {
   async getUsers(): Promise<User[]> {
     return this.request<User[]>({
       method: 'GET',
-      url: '/rest/identity/v2/users',
+      url: '/services/identity/v2/users',
     });
   }
 
   async createUser(user: Omit<User, 'roles'> & { password: string }): Promise<void> {
     await this.request<void>({
       method: 'POST',
-      url: '/rest/identity/v2/users',
+      url: '/services/identity/v2/users',
       data: user,
     });
   }
@@ -304,7 +306,7 @@ export class KuraClient {
   async deleteUser(username: string): Promise<void> {
     await this.request<void>({
       method: 'DELETE',
-      url: `/rest/identity/v2/users/${encodeURIComponent(username)}`,
+      url: `/services/identity/v2/users/${encodeURIComponent(username)}`,
     });
   }
 
@@ -312,14 +314,14 @@ export class KuraClient {
   async getCertificates(): Promise<Certificate[]> {
     return this.request<Certificate[]>({
       method: 'GET',
-      url: '/rest/keystore/v2/certificates',
+      url: '/services/keystore/v2/certificates',
     });
   }
 
   async getCertificate(alias: string): Promise<Certificate> {
     return this.request<Certificate>({
       method: 'GET',
-      url: `/rest/keystore/v2/certificates/${encodeURIComponent(alias)}`,
+      url: `/services/keystore/v2/certificates/${encodeURIComponent(alias)}`,
     });
   }
 
@@ -327,7 +329,7 @@ export class KuraClient {
   async getInventory(): Promise<Record<string, unknown>> {
     return this.request<Record<string, unknown>>({
       method: 'GET',
-      url: '/rest/inventory/v1/devices',
+      url: '/services/inventory/v1/devices',
     });
   }
 
@@ -336,7 +338,7 @@ export class KuraClient {
     // This would depend on custom network REST endpoints in Kura
     return this.request<NetworkInterface[]>({
       method: 'GET',
-      url: '/rest/network/v1/interfaces',
+      url: '/services/network/v1/interfaces',
     });
   }
 
@@ -345,7 +347,7 @@ export class KuraClient {
    */
   async testConnection(): Promise<boolean> {
     try {
-      await this.getSystemProperties();
+      await this.getKuraProperties();
       return true;
     } catch (error) {
       console.error(`Failed to connect to Kura instance ${this.config.name}:`, error);
