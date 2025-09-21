@@ -31,8 +31,8 @@ import {
 } from '../types/kura.js';
 
 export class KuraClient {
-  private client: AxiosInstance;
-  private config: KuraInstanceConfig;
+  private readonly client: AxiosInstance;
+  private readonly config: KuraInstanceConfig;
   private sessionCookie?: string;
 
   constructor(config: KuraInstanceConfig) {
@@ -145,6 +145,14 @@ export class KuraClient {
     return this.request<SystemProperties>({
       method: 'GET',
       url: '/services/system/v1/properties/extended',
+    });
+  }
+
+  async getExtendedPropertiesFiltered(filter: Filter): Promise<SystemProperties> {
+    return this.request<SystemProperties>({
+      method: 'POST',
+      url: '/services/system/v1/properties/extended/filter',
+      data: filter,
     });
   }
 

@@ -138,7 +138,7 @@ export KURA_INSTANCE_LOCAL_PASSWORD=admin
 The server exposes these MCP tools:
 
 **System Information**
-- `kura_get_system_properties` - System properties with optional filtering
+- `kura_get_kura_properties` - System properties with optional filtering
 - `kura_get_framework_properties` - OSGi framework properties  
 - `kura_test_connection` - Connection validation
 

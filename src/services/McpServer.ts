@@ -24,9 +24,9 @@ import { McpServerConfig } from '../types/config.js';
 import { z } from 'zod';
 
 export class McpServer {
-  private server: Server;
-  private kuraClients: Map<string, KuraClient>;
-  private config: McpServerConfig;
+  private readonly server: Server;
+  private readonly kuraClients: Map<string, KuraClient>;
+  private readonly config: McpServerConfig;
 
   constructor(config: McpServerConfig) {
     this.config = config;
@@ -56,7 +56,7 @@ export class McpServer {
       const tools: Tool[] = [
         // System tools
         {
-          name: 'kura_get_system_properties',
+          name: 'kura_get_kura_properties',
           description: 'Get system properties from a Kura instance',
           inputSchema: {
             type: 'object',
@@ -91,6 +91,32 @@ export class McpServer {
                 type: 'string',
                 description: 'Kura instance name',
                 enum: Array.from(this.kuraClients.keys()),
+              },
+            },
+            required: ['instance'],
+          },
+        },
+        {
+          name: 'kura_get_extended_properties',
+          description: 'Get extended system properties from a Kura instance',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              instance: {
+                type: 'string',
+                description: 'Kura instance name',
+                enum: Array.from(this.kuraClients.keys()),
+              },
+              filter: {
+                type: 'object',
+                properties: {
+                  groupNames: {
+                    type: 'array',
+                    items: { type: 'string' },
+                    description: 'Property group names to filter',
+                  },
+                },
+                required: [],
               },
             },
             required: ['instance'],
@@ -419,6 +445,16 @@ export class McpServer {
       case 'kura_get_framework_properties':
         return await client.getFrameworkProperties();
 
+      case 'kura_get_extended_properties':
+        if (args.filter) {
+          const filterSchema = z.object({
+            groupNames: z.array(z.string()).optional(),
+          });
+          const filter = filterSchema.parse(args.filter);
+          return await client.getExtendedPropertiesFiltered(filter);
+        }
+        return await client.getExtendedProperties();
+
       case 'kura_get_configurations':
         return await client.getComponentConfigurations();
 
@@ -436,9 +472,10 @@ export class McpServer {
       case 'kura_get_snapshots':
         return await client.getSnapshots();
 
-      case 'kura_create_snapshot':
+      case 'kura_create_snapshot': {
         const snapshotId = await client.createSnapshot();
         return { success: true, snapshotId, message: 'Snapshot created successfully' };
+      }
 
       case 'kura_rollback_snapshot':
         await client.rollbackToSnapshot(args.snapshotId as number);

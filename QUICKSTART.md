@@ -129,7 +129,7 @@ If you are running the MCP server with NPM and using the configuration file, set
 Once connected, you can use these tools:
 
 - `kura_test_connection` - Test connection to Kura
-- `kura_get_system_properties` - Get system properties
+- `kura_get_kura_properties` - Get system properties
 - `kura_get_configurations` - List all component configurations
 - `kura_get_snapshots` - List configuration snapshots
 - `kura_create_snapshot` - Create a new snapshot

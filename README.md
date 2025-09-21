@@ -147,7 +147,7 @@ export KURA_INSTANCE_LOCAL_VALIDATE_SSL=false
 The server provides the following tools for interacting with Kura instances:
 
 ### System Information
-- `kura_get_system_properties` - Get system properties
+- `kura_get_kura_properties` - Get system properties
 - `kura_get_framework_properties` - Get OSGi framework properties
 - `kura_test_connection` - Test connection to a Kura instance
 
@@ -205,7 +205,7 @@ Once connected through an MCP client, you can:
 
 1. **Check system status**:
    ```
-   Use kura_get_system_properties with instance "local-kura" to get system information
+   Use kura_get_kura_properties with instance "local-kura" to get system information
    ```
 
 2. **Manage configurations**:
